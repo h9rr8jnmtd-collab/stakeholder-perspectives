@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olkaria Decision Game</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1f2430;--mu:#5d6475;--bd:#dcd8cc;--ac:#0f6e56;--acb:#e1f5ee;--wa:#993c1d;--wab:#faece7;--bt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1d222b;--tx:#e8e6df;--mu:#a3a79f;--bd:#333a46;--ac:#5dcaa5;--acb:#12312a;--wa:#f0997b;--wab:#3a2118;--bt:#04342c}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1d222b;--tx:#e8e6df;--mu:#a3a79f;--bd:#333a46;--ac:#5dcaa5;--acb:#12312a;--wa:#f0997b;--wab:#3a2118;--bt:#04342c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx)}
+#w{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.bar{flex:1;height:6px;background:var(--bd);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:14px}
+h1{font-size:32px;line-height:1.15;margin:0 0 8px}h2{font-size:22px;margin:0 0 6px}h3{font-size:16px;margin:0 0 4px}p{margin:0 0 10px}
+.mu{color:var(--mu);font-size:14px}.hero{background:var(--acb);border-color:transparent}
+.btn{background:var(--ac);color:var(--bt);border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer}.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}.btn:disabled{opacity:.4;cursor:default}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.opt{border:1.5px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer;background:var(--card);text-align:left;font:inherit;color:inherit;width:100%}.opt:hover,.opt.on{border-color:var(--ac);background:var(--acb)}.opt.off{opacity:.55}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--acb);color:var(--ac);margin:2px 4px 2px 0}.tag.n{background:var(--wab);color:var(--wa)}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}.row span:first-child{width:170px;flex:none}.m{flex:1;height:8px;background:var(--bd);border-radius:4px;overflow:hidden}.m i{display:block;height:100%;background:var(--ac)}
+.dots{letter-spacing:3px;color:var(--ac)}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;margin:3px 4px 3px 0}.chip.on{background:var(--ac);color:var(--bt);border-color:var(--ac)}
+select,textarea,input{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+#qr{background:#fff;padding:8px;border-radius:10px;width:fit-content}
+.qrw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+</style></head><body><div id="w">
+<div class="top"><span class="brand">Olkaria Decision Game</span><div class="bar"><i id="pb"></i></div></div>
+<div id="a"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const R=[
+{id:"gov",n:"Kenyan government",s:"ICT ministry, National Treasury",p:5,i:"Digital hub, limited fiscal and grid risk",w:{V:3,D:1,R:1,P:1,E:1}},
+{id:"inv",n:"Microsoft & G42",s:"Investors and operators",p:5,i:"Cloud region, secure revenue, climate goals",w:{V:3,E:1,P:1}},
+{id:"ken",n:"KenGen",s:"State-owned power producer and landowner",p:4,i:"Sell geothermal power, protect its reputation",w:{V:2,R:1,P:1,E:1}},
+{id:"reg",n:"Regulators",s:"NEMA, EPRA, WRA",p:4,i:"Enforce environmental, energy and water rules",w:{E:3,P:2,D:1,R:1}},
+{id:"ngo",n:"NGOs",s:"Environmental, land-rights, digital-rights groups",p:2,i:"Protect water and land rights, demand transparency",w:{R:2,P:2,E:2,D:2}},
+{id:"hh",n:"Households & water users",s:"Incl. flower farms around Lake Naivasha",p:1,i:"Reliable power and water, local jobs",w:{D:3,E:2,P:1,R:1,V:1}}];
+const DN={D:"Distributional",R:"Recognition",P:"Procedural",E:"Environment",V:"Project viability"};
+const Q=[
+{t:"Round 1 · Energy",q:"Power is the bottleneck. How should the data centre be supplied?",o:[
+{h:"Full 1 GW with priority grid access",d:"Investors get certainty, but reports say it would claim about a third of national capacity. Households and industry carry the supply risk.",e:{D:-2,R:-1,P:-1,E:-1,V:1}},
+{h:"Phase 1 at 100 MW, with new dedicated geothermal capacity and local energy access",d:"Adds supply instead of taking it and links the project to household access. Slower and harder to finance.",e:{D:1,R:0,P:0,E:0,V:1}},
+{h:"Pause until national capacity grows; start with a smaller 60 MW option",d:"Protects supply and buys time for consultation, but risks losing the investors.",e:{D:2,R:0,P:1,E:1,V:-1}}]},
+{t:"Round 2 · Water and land",q:"Cooling water and land: what is agreed before anything is built?",o:[
+{h:"Draw water from Lake Naivasha under existing permits; land stays with KenGen",d:"Fast and cheap. Adds pressure to a stressed lake and leaves earlier land grievances open.",e:{D:-1,R:-2,P:-1,E:-2,V:1}},
+{h:"Closed-loop cooling, a water cap with public lake monitoring, and local land claims settled first",d:"Reduces water risk and addresses recognition, at higher cost and delay.",e:{D:1,R:2,P:1,E:2,V:0}},
+{h:"Offer compensation payments instead of land or water commitments",d:"Quick money for some, but it doesn’t change who controls land and water.",e:{D:0,R:-1,P:-1,E:-1,V:1}}]},
+{t:"Round 3 · Decision process",q:"How is the final go-ahead decided?",o:[
+{h:"Government–investor agreement with minimal EIA consultation",d:"Quickest route. Affected groups learn about decisions after they are made.",e:{D:-1,R:-2,P:-2,E:-1,V:2}},
+{h:"Free, prior and informed consent, with community seats on an oversight committee",d:"Shares real decision power. Slower, and needs trust and capacity-building.",e:{D:1,R:2,P:2,E:1,V:-1}},
+{h:"Standard EIA with public hearings, but no binding role for communities",d:"Meets the legal minimum. Voices are heard but may not change the outcome.",e:{D:0,R:-1,P:0,E:0,V:1}}]}];
+const ST=["Planning","Permitting and EIA","Construction","Operation"],PR=["Inform","Consult","Co-decide","Consent"];
+const S={i:0,role:null,pk:[],pt:ST.map(()=>({w:[],p:"Consult"}))};
+const sc=(r,e)=>{let a=0,b=0;for(const k in r.w){a+=r.w[k]*e[k];b+=r.w[k]*2}return Math.round((a/b+1)/2*100)};
+const back=e=>{let a=0,b=0;R.forEach(r=>{a+=r.p*sc(r,e);b+=r.p});const f=R.filter(r=>["ngo","hh"].includes(r.id));return{pw:Math.round(a/b),af:Math.round(f.reduce((s,r)=>s+sc(r,e),0)/f.length)}};
+const me=()=>R.find(r=>r.id==S.role);
+const mt=v=>`<div class="m"><i style="width:${v}%"></i></div>`;
+const nav=(ok,l)=>`<div style="display:flex;justify-content:space-between;margin-top:8px"><button class="btn g" onclick="go(S.i-1)">Back</button><button class="btn" ${ok?"":"disabled"} onclick="go(S.i+1)">${l||"Continue"}</button></div>`;
+function go(n){S.i=n;render()}
+function render(k){const s=S.i;document.getElementById("a").innerHTML=s==0?intro():s==1?brief():s==2?role():s<=5?round(s-3):s==6?part():end();
+document.getElementById("pb").style.width=(s/7*100)+"%";if(s==0)qr();if(!k)window.scrollTo(0,0)}
+function qr(v){const el=document.getElementById("qr"),i=document.getElementById("ul");el.innerHTML="";if(v===undefined){v=/^https?:/.test(location.href)?location.href:"";i.value=v}
+const msg=t=>{el.innerHTML='<span style="display:block;width:132px;height:132px;font-size:12px;color:#444">'+t+'</span>'};
+if(!/^https?:\/\//.test(v)){msg("Paste the link to this game in the field");return}
+try{new QRCode(el,{text:v,width:132,height:132})}catch(e){msg("QR code could not load. Share the link instead.")}}
+function intro(){return `<div class="card hero"><h1>Who decides, who pays, who is heard?</h1><p>A role-play on the planned Microsoft–G42 data centre at Olkaria, Kenya. You take one stakeholder’s seat, make three decisions and design who should take part in the project.</p><span class="tag">About 20 minutes</span><span class="tag">Play on your own device</span><span class="tag">6 roles</span></div>
+<div class="card qrw"><div id="qr"></div><div style="flex:1;min-width:200px"><h3>Join with your phone or laptop</h3><p class="mu">Scan the code to open this game. Everyone plays individually and compares results afterwards in class.</p><input id="ul" placeholder="https://… link to this game" oninput="qr(this.value)"><p class="mu" style="margin:6px 0 0">The code shows the link in this field. Make sure it is the address students should open.</p></div></div>
+<button class="btn" onclick="go(1)">Start the game</button>`}
+function brief(){return `<h2>The case in brief</h2><p class="mu">What a data centre changes on the ground, and the lens you will use to judge it.</p>
+<div class="g3"><div class="card"><h3>Energy</h3><p class="mu">Reports say a full 1 GW build would take about a third of Kenya’s roughly 3 GW capacity. Even 100 MW would need a large share of Olkaria’s output of about 950 MW.</p></div>
+<div class="card"><h3>Water</h3><p class="mu">Lake Naivasha is already under pressure from farms, households and geothermal use. The centre’s water demand is still unclear.</p></div>
+<div class="card"><h3>Land</h3><p class="mu">The site is KenGen land in its 342-hectare Green Energy Park. Earlier Olkaria expansions displaced 155 Maasai households in 2014.</p></div></div>
+<div class="card"><h3>Your justice lens</h3><p class="mu"><b>Distributional:</b> who gets the benefits and who carries the burdens.<br><b>Recognition:</b> whose rights, identity and knowledge count.<br><b>Procedural:</b> who takes part in decisions, and how.</p></div>
+<div class="card"><h3>Status and method</h3><p class="mu">Reported status: stalled since May 2026 over power capacity and payment guarantees; KenGen says it is at design stage. The game plays through a hypothetical restart. Stakeholders were mapped from the project’s centre outward and sorted by power and interest. Scores are simplified assumptions based on media, NGO and academic reports, not measurements.</p></div>${nav(true)}`}
+function role(){const r=me();return `<h2>Choose your role</h2><p class="mu">You will judge every decision from this seat. Notice how much power it gives you.</p>
+<div class="g3">${R.map(x=>`<button class="opt ${S.role==x.id?"on":""}" onclick="S.role='${x.id}';render(1)"><h3>${x.n}</h3><p class="mu" style="margin:0">${x.s}</p></button>`).join("")}</div>
+${r?`<div class="card"><h3>${r.n}</h3><p>Power over the outcome: <span class="dots">${"●".repeat(r.p)}${"○".repeat(5-r.p)}</span></p><p class="mu">Your interest: ${r.i}.</p></div>`:""}${nav(!!r)}`}
+function round(n){const q=Q[n],p=S.pk[n],r=me();let h=`<p class="brand">${q.t}</p><h2>${q.q}</h2><p class="mu">Playing as ${r.n}</p><div class="g3">`;
+q.o.forEach((o,j)=>{h+=`<button class="opt ${p==j?"on":p!==undefined?"off":""}" ${p!==undefined?"disabled":""} onclick="S.pk[${n}]=${j};render(1)"><h3>${o.h}</h3><p class="mu" style="margin:0">${o.d}</p></button>`});h+="</div>";
+if(p!==undefined){const e=q.o[p].e,b=back(e);h+=`<div class="card"><h3>Effects of your choice</h3>${Object.keys(DN).map(k=>`<span class="tag ${e[k]<0?"n":""}">${DN[k]} ${e[k]>0?"+":""}${e[k]}</span>`).join("")}
+<p style="margin-top:10px">You (${r.n}) are <b>${sc(r,e)}%</b> satisfied.</p><h3 style="margin-top:12px">Who backs this option?</h3>${R.map(x=>`<div class="row"><span>${x.n}${x.id==S.role?" (you)":""}</span>${mt(sc(x,e))}<span style="width:40px;text-align:right">${sc(x,e)}%</span></div>`).join("")}
+<p style="margin-top:10px">Backing weighted by power: <b>${b.pw}%</b>. Backing among affected groups (NGOs, households and water users): <b>${b.af}%</b>.</p>
+<p class="mu">${b.pw-b.af>=20?"Powerful actors favour this far more than those who bear its effects. Whose voice is missing?":b.af-b.pw>=20?"The affected groups back this more than the powerful do. Who could block it?":"Support is fairly evenly spread across power levels."}</p></div>`}
+return h+nav(p!==undefined,n==2?"Design participation":"Next round")}
+function tg(s,id,el){const w=S.pt[s].w,k=w.indexOf(id);k<0?w.push(id):w.splice(k,1);el.classList.toggle("on")}
+function part(){return `<h2>Who should take part, and when?</h2><p class="mu">Propose participants and a process for each project stage. Ask: who is affected here, who holds local knowledge, who is usually left out?</p>
+${ST.map((s,i)=>`<div class="card"><h3>${s}</h3>${R.map(x=>`<button class="chip ${S.pt[i].w.includes(x.id)?"on":""}" onclick="tg(${i},'${x.id}',this)">${x.n}</button>`).join("")}
+<p class="mu" style="margin:8px 0 4px">Process</p><select onchange="S.pt[${i}].p=this.value">${PR.map(p=>`<option ${S.pt[i].p==p?"selected":""}>${p}</option>`).join("")}</select></div>`).join("")}${nav(true,"See my results")}`}
+function tot(){const t={D:0,R:0,P:0,E:0,V:0};S.pk.forEach((j,n)=>{for(const k in t)t[k]+=Q[n].o[j].e[k]});return t}
+function summary(){const t=tot(),r=me();return `Role: ${r.n}\n\nDecisions:\n${S.pk.map((j,n)=>`- ${Q[n].t}: ${Q[n].o[j].h}`).join("\n")}\n\nScores (-6 to +6): ${Object.keys(DN).map(k=>`${DN[k]} ${t[k]}`).join(", ")}\nRole satisfaction (average): ${Math.round(S.pk.reduce((s,j,n)=>s+sc(r,Q[n].o[j].e),0)/3)}%\n\nParticipation proposal:\n${ST.map((s,i)=>`- ${s}: ${S.pt[i].p} with ${S.pt[i].w.map(id=>R.find(x=>x.id==id).n).join(", ")||"nobody selected"}`).join("\n")}\n\nAssumptions and limitations:\n${document.getElementById("rf")?document.getElementById("rf").value:""}`}
+function cp(b){const v=summary();try{navigator.clipboard.writeText(v).then(()=>{b.textContent="Copied"},()=>{b.textContent="Select the text below"})}catch(e){b.textContent="Select the text below"}document.getElementById("sm").value=v}
+function end(){const t=tot(),r=me(),j=t.D+t.R+t.P;
+return `<h2>Your results</h2><p class="mu">Playing as ${r.n}</p>
+<div class="card"><h3>Outcome of your three decisions</h3>${Object.keys(DN).map(k=>`<div class="row"><span>${DN[k]}</span>${mt((t[k]+6)/12*100)}<span style="width:30px;text-align:right">${t[k]>0?"+":""}${t[k]}</span></div>`).join("")}
+<p style="margin-top:10px">${j>=4?"Your path leaned strongly towards justice. Check what it cost in viability, and who would still need to be convinced.":j>=0?"A mixed path: some gains in justice, some compromises. Which trade-off was hardest?":"Your path favoured speed and viability over justice. Who carries the cost?"}</p></div>
+<div class="card"><h3>Your participation proposal</h3>${ST.map((s,i)=>`<p style="margin:0 0 6px"><b>${s}:</b> ${S.pt[i].p} · <span class="mu">${S.pt[i].w.map(id=>R.find(x=>x.id==id).n).join(", ")||"nobody selected"}</span></p>`).join("")}</div>
+<div class="card"><h3>Reflect</h3><p class="mu">Which trade-off between viability and justice did you accept? Which assumptions behind the scores could be wrong, and whose knowledge is missing? Which limits does this simplified scenario have?</p><textarea id="rf" rows="5" placeholder="Your assumptions and limitations"></textarea>
+<div style="margin-top:10px"><button class="btn" onclick="cp(this)">Copy my summary</button></div><textarea id="sm" rows="6" style="margin-top:10px" readonly placeholder="Your summary appears here"></textarea></div>
+<p class="mu">Sources: Bloomberg (2024) and Microsoft announcement; Global Voices (May 2026); Al Jazeera (Aug 2026); Gai et al., Pastoralism (2022); Counter Balance; World Bank Inspection Panel.</p>
+<div style="display:flex;gap:10px"><button class="btn g" onclick="go(6)">Back</button><button class="btn" onclick="S.pk=[];S.role=null;S.pt=ST.map(()=>({w:[],p:'Consult'}));go(2)">Play another role</button></div>`}
+render();
+</script></body></html>
